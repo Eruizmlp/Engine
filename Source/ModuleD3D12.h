@@ -24,6 +24,8 @@ private:
 	bool createCommandQueue();
 	bool createSwapChain();
 	bool createRenderTargets();
+	bool createCommandList();
+
 
 
 	HWND hWnd = nullptr;
@@ -37,5 +39,7 @@ private:
 	ComPtr<ID3D12CommandQueue> commandQueue;
 	ComPtr<IDXGISwapChain4> swapChain;
 	ComPtr<ID3D12DescriptorHeap> rtvHeap;
+	ComPtr<ID3D12CommandAllocator> commandAllocator;
+	ComPtr<ID3D12GraphicsCommandList> commandList;
 
 };

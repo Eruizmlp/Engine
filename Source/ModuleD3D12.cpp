@@ -180,6 +180,31 @@ bool ModuleD3D12::createRenderTargets()
 	return true;
 }
 
+bool ModuleD3D12::createCommandList()
+{
+	if (FAILED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator))))
+	{
+
+		LOG("Failed to create the Command Allocator");
+		return false;
+
+	}
+
+	commandAllocator->SetName(L"Command Allocator");
+
+	if (FAILED(device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&commandList))))
+	{
+
+		LOG("Failed to create the command list");
+		return false;
+
+	}
+
+	commandList->SetName(L"Command List");
+
+	return true;
+}
+
 bool ModuleD3D12::init()
 {
 	if (!enableDebugLayer())
@@ -201,6 +226,9 @@ bool ModuleD3D12::init()
 		return false;
 	
 	if (!createRenderTargets())
+		return false;
+	
+	if (!createCommandList())
 		return false;
 
 	return true;
