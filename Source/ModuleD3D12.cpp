@@ -110,7 +110,7 @@ DXGI_SWAP_CHAIN_DESC1 ModuleD3D12::setUpSwapChainDesc() const
 	swapChainDesc.Stereo = FALSE; // Set to TRUE for stereoscopic 3D rendering (VR/3D Vision)
 	swapChainDesc.SampleDesc = { 1, 0 }; // Multisampling { Count, Quality } // Count=1: No multisampling (1 sample per pixel)
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; // This buffer will be used as a render target
-	swapChainDesc.BufferCount = 2; // Double buffering:
+	swapChainDesc.BufferCount = SWAP_CHAIN_BUFFER_COUNT; // Double buffering:
 	// - 1 front buffer (displayed)
 	// - 1 back buffer (rendering)
 	swapChainDesc.Scaling = DXGI_SCALING_STRETCH; // How to scale when window size doesn't match buffer size:
@@ -146,6 +146,40 @@ bool ModuleD3D12::createSwapChain()
 	return true;
 }
 
+bool ModuleD3D12::createRenderTargets()
+{
+	D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
+	heapDesc.NumDescriptors = SWAP_CHAIN_BUFFER_COUNT;
+	heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+	heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+
+	if (FAILED(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&rtvHeap))))
+	{
+		LOG("Failed to create the RTV descriptor heap");
+		return false;
+	}
+	rtvHeap->SetName(L"RTV Descriptor Heap");
+
+	rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(heapDesc.Type);
+
+	CD3DX12_CPU_DESCRIPTOR_HANDLE rtvHandle{ rtvHeap->GetCPUDescriptorHandleForHeapStart() };
+	
+	for (UINT i = 0; i < SWAP_CHAIN_BUFFER_COUNT; ++i)
+	{
+		if (FAILED(swapChain->GetBuffer(i, IID_PPV_ARGS(&backBuffers[i]))))
+		{
+			LOG("Failed to get the back buffer %u", i);
+			return false;
+		}
+	
+		device->CreateRenderTargetView(backBuffers[i].Get(), nullptr, rtvHandle);
+		rtvHandle.Offset(rtvDescriptorSize);
+
+	}
+
+	return true;
+}
+
 bool ModuleD3D12::init()
 {
 	if (!enableDebugLayer())
@@ -164,6 +198,9 @@ bool ModuleD3D12::init()
 		return false;
 
 	if (!createSwapChain())
+		return false;
+	
+	if (!createRenderTargets())
 		return false;
 
 	return true;

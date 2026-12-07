@@ -76,6 +76,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     delete app;
 
+#ifdef _DEBUG
     //Check Memory leaks
     ComPtr<IDXGIDebug> dxgiControler;
     if (SUCCEEDED(DXGIGetDebugInterface1(0, IID_PPV_ARGS(&dxgiControler))))
@@ -83,8 +84,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
         dxgiControler->ReportLiveObjects(DXGI_DEBUG_ALL, DXGI_DEBUG_RLO_ALL);
     }
 
-    return (int) msg.wParam;
+    return (int)msg.wParam;
 }
+#endif // _DEBUG
+
 
 //
 //  FUNCTION: MyRegisterClass()
